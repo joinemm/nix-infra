@@ -122,7 +122,12 @@ let
   };
 in
 {
-  sops.secrets.jira_access_token = { };
+  sops.secrets = {
+    jira_access_token = { };
+    grafana_home_token = { };
+    grafana_miso_token = { };
+    grafana_vedenemo_token = { };
+  };
 
   programs.mcp = {
     enable = true;
@@ -164,13 +169,29 @@ in
         # Allow time for npx to download the pinned server on first launch.
         startup_timeout_sec = 120;
       };
-    };
+    }
+    //
+      lib.mapAttrs'
+        (
+          name: url:
+          lib.nameValuePair "grafana-${name}" {
+            command = lib.getExe pkgs.mcp-grafana;
+            args = [
+              "-t"
+              "stdio"
+            ];
+            env = {
+              GRAFANA_URL = url;
+              GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE = config.sops.secrets."grafana_${name}_token".path;
+            };
+          }
+        )
+        {
+          home = "https://grafana.lab.joinemm.dev";
+          miso = "https://monitoring.misobot.xyz";
+          vedenemo = "https://monitoring.vedenemo.dev";
+        };
   };
-
-  home.file.".codex/ssh-config.toml".source = sshConfig;
-  home.activation.sshAuditDirectory = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run ${lib.getExe' pkgs.coreutils "install"} -d -m 0700 ${lib.escapeShellArg sshAuditDir}
-  '';
 
   programs.codex = {
     enable = true;
@@ -202,4 +223,19 @@ in
       };
     };
   };
+
+  home.packages = [
+    (pkgs.writeShellScriptBin "playwright-cli" ''
+      export PLAYWRIGHT_MCP_EXECUTABLE_PATH="${lib.getExe pkgs.chromium}"
+      exec ${lib.getExe pkgs.nodejs} \
+        ${pkgs.playwright-driver}/cli.js cli "$@"
+    '')
+  ];
+
+  home.file.".agents/skills/playwright-cli".source =
+    "${pkgs.playwright-driver}/lib/tools/skills/playwright-cli";
+  home.file.".codex/ssh-config.toml".source = sshConfig;
+  home.activation.sshAuditDirectory = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run ${lib.getExe' pkgs.coreutils "install"} -d -m 0700 ${lib.escapeShellArg sshAuditDir}
+  '';
 }
