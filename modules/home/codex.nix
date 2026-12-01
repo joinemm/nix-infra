@@ -77,7 +77,7 @@ let
   };
   personalSshDescriptions = {
     miso = "Miso Bot production server";
-    oxygen = "Web services and Syncthing server";
+    oxygen = "Web services server";
     nickel = "Home NAS and media server";
     oracle = "Personal Oracle Cloud server";
   };

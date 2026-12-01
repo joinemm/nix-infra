@@ -42,7 +42,7 @@ in
 
     systemd.tmpfiles.rules = [
       "L+ /var/lib/WeddingShare/wwwroot 0770 weddingshare weddingshare - ${weddingshare}/lib/WeddingShare/wwwroot"
-      "d ${cfg.uploadsDir} 0770 weddingshare weddingshare - -"
+      "d= ${cfg.uploadsDir} 0770 weddingshare weddingshare - -"
       "d /var/lib/WeddingShare/custom_resources 0770 weddingshare weddingshare - -"
       "d /var/lib/WeddingShare/thumbnails 0770 weddingshare weddingshare - -"
       (lib.mkIf (

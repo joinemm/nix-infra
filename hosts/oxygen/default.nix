@@ -5,9 +5,6 @@
   config,
   ...
 }:
-let
-  volumePath = "/mnt/data";
-in
 {
   imports = lib.flatten [
     (with self.profiles; [
@@ -18,17 +15,12 @@ in
       hetzner
       nginx
       tailscale
-      syncthing
       nebula
     ])
     inputs.disko.nixosModules.disko
     inputs.sops-nix.nixosModules.sops
     inputs.nix-topology.nixosModules.default
     ../../disko/hetzner-osdisk.nix
-    (import ../../disko/hetzner-block-storage.nix {
-      id = "100958858";
-      mountpoint = volumePath;
-    })
     ./headscale.nix
     ./umami.nix
     ./your-spotify.nix
@@ -47,12 +39,6 @@ in
     secrets = {
       radicale_auth.owner = "radicale";
       weddingshare_env.owner = "root";
-      syncthing_password = {
-        owner = config.services.syncthing.user;
-        restartUnits = [ "syncthing-init.service" ];
-      };
-      syncthing_cert.owner = "root";
-      syncthing_key.owner = "root";
       nebula_key.owner = config.nebula.user;
     };
   };
@@ -68,29 +54,6 @@ in
     cert = ./nebula.crt;
     isLighthouse = true;
     key = config.sops.secrets.nebula_key.path;
-  };
-
-  systemd.tmpfiles.rules = [
-    "d /mnt/data/syncthing 0755 joonas users"
-  ];
-
-  services.syncthing = {
-    dataDir = "${volumePath}/syncthing";
-    settings.gui.insecureSkipHostcheck = true;
-
-    guiPasswordFile = config.sops.secrets.syncthing_password.path;
-    key = config.sops.secrets.syncthing_key.path;
-    cert = config.sops.secrets.syncthing_cert.path;
-
-    settings.folders = {
-      "code".enable = true;
-      "documents".enable = true;
-      "notes".enable = true;
-      "pictures".enable = true;
-      "videos".enable = true;
-      "work".enable = true;
-      "projects".enable = true;
-    };
   };
 
   services.radicale = {
@@ -149,7 +112,6 @@ in
   services.weddingshare = {
     enable = true;
     environmentFile = config.sops.secrets.weddingshare_env.path;
-    uploadsDir = volumePath + "/event-uploads";
     settings = {
       title = "EventShare";
       baseUrl = "eventshare.joinemm.dev";
@@ -181,14 +143,6 @@ in
           "~ (?<repo>[^/\\s]+)" = {
             return = "302 https://github.com/joinemm/$repo";
           };
-        };
-      }
-      // ssl;
-
-      "sync.joinemm.dev" = {
-        serverAliases = [ "syncthing.joinemm.dev" ];
-        locations."/" = {
-          proxyPass = "http://${config.services.syncthing.guiAddress}";
         };
       }
       // ssl;
