@@ -49,9 +49,9 @@
           vpn-secrets = {
             save_passwords = "yes";
             "form:_login:username" = "joonas.rautiola@ssrc.fi";
-            # Derived from the server certificate matching the old trusted-cert.
+            # SHA-256 public key pin for the office VPN gateway.
             "certificate:109.204.204.138:10443" =
-              "sha256:286e145c0ae0965a7183d5f068909a00612ea2db1c4a2aaa427b79995567b7a6";
+              "pin-sha256:hmV5FVHetgusPXnKRXlri9BUSGqmJ+4Sjk8NdZubSuA=";
           };
 
           ipv4 = {
