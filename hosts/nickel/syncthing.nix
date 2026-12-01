@@ -1,6 +1,8 @@
 {
   self,
   config,
+  lib,
+  mkBackup,
   ...
 }:
 {
@@ -33,6 +35,10 @@
       "work".enable = true;
       "projects".enable = true;
     };
+  };
+
+  services.restic.backups.syncthing = mkBackup "syncthing" {
+    paths = lib.mapAttrsToList (_: folder: folder.path) config.services.syncthing.settings.folders;
   };
 
   systemd.tmpfiles.rules = [ "d /var/lib/syncthing 0755 ${config.owner} users" ];
