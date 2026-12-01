@@ -142,6 +142,7 @@ in
         type = "prometheus";
         isDefault = true;
         url = "http://${config.services.prometheus.listenAddress}:${toString config.services.prometheus.port}/prometheus";
+        jsonData.timeInterval = config.services.prometheus.globalConfig.scrape_interval;
       }
     ];
   };
@@ -152,7 +153,14 @@ in
     listenAddress = "0.0.0.0";
     webExternalUrl = "/prometheus/";
     checkConfig = true;
-    globalConfig.scrape_interval = "15s";
+    retentionTime = "90d";
+    # Keep long-range queries smaller by collecting one sample per minute.
+    globalConfig.scrape_interval = "1m";
+
+    exporters.node = {
+      enable = true;
+      listenAddress = "127.0.0.1";
+    };
 
     scrapeConfigs = [
       {
