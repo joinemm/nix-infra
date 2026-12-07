@@ -15,6 +15,7 @@
 
         rpi-export = pkgs.callPackage ./rpi-export { };
         blocky-ui = pkgs.callPackage ./blocky-ui { };
+        libre-closet = pkgs.callPackage ./libre-closet { };
         weddingshare = pkgs.callPackage ./weddingshare { };
         hypruler = pkgs.callPackage ./hypruler { };
         dev-manager-desktop = pkgs.callPackage ./dev-manager-desktop { };

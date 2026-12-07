@@ -9,6 +9,7 @@ let
   service = "authelia-${instance}.service";
   protectedServices = [
     "bazarr"
+    "closet"
     "prometheus"
     "prowlarr"
     "radarr"

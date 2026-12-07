@@ -33,6 +33,7 @@
     ./disk-config.nix
     ./home-assistant.nix
     ./immich.nix
+    ./libre-closet.nix
     ./lldap.nix
     ./network-share.nix
     ./nginx.nix
