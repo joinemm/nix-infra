@@ -23,11 +23,7 @@
   ];
 
   nixpkgs.hostPlatform = "aarch64-linux";
-  boot.kernelPackages = lib.mkForce (
-    pkgs.linuxPackagesFor (
-      pkgs.callPackage "${inputs.nixos-hardware}/raspberry-pi/common/kernel.nix" { rpiVersion = 4; }
-    )
-  );
+  boot.kernelPackages = pkgs.linuxPackages_latest;
   networking.hostName = "zinc";
   system.stateVersion = "24.05";
 

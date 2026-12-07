@@ -29,6 +29,7 @@ in
   systemd.services.prometheus-rpi-exporter = {
     wantedBy = [ "multi-user.target" ];
     after = [ "network.target" ];
+    unitConfig.ConditionPathExists = "/dev/vcio";
     serviceConfig = {
       user = "rpi-exporter";
       ExecStart = ''
