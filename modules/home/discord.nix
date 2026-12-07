@@ -24,8 +24,6 @@
       };
       favoriteEmojiFirst.enable = true;
       fixSpotifyEmbeds.enable = true;
-      fixYoutubeEmbeds.enable = true;
-      youtubeAdblock.enable = true;
       forceOwnerCrown.enable = true;
       memberCount.enable = true;
       webScreenShareFixes.enable = true;

@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # Keep AMDVLK available for the amdvlk-run wrapper.
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.05";
 
     nixos-images = {
@@ -88,6 +89,7 @@
     };
 
     deploy-rs = {
+      # This fork adds asynchronous profile builds and pushes.
       url = "github:neunenak/deploy-rs";
       inputs = {
         nixpkgs.follows = "nixpkgs";
@@ -178,10 +180,16 @@
     };
 
     niri = {
+      # Noctalia's dynamic colors use programs.niri.extraConfig.
       url = "github:cmm/niri-flake/add-extraConfig";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         nixpkgs-stable.follows = "nixpkgs-stable";
+        # The desktop configurations get Niri and XWayland Satellite from nixpkgs.
+        niri-stable.follows = "";
+        niri-unstable.follows = "";
+        xwayland-satellite-stable.follows = "";
+        xwayland-satellite-unstable.follows = "";
       };
     };
 
@@ -199,6 +207,7 @@
     };
 
     hjem = {
+      # Work around the Nix 2.35 lazy-tree regression (9083d8c).
       url = "github:feel-co/hjem/c97ed6999e1190ed69aa4047dc7f530487525920";
       inputs = {
         nixpkgs.follows = "nixpkgs";
@@ -209,7 +218,6 @@
       url = "github:Mic92/niks3";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
       };
     };
 
@@ -273,23 +281,24 @@
     determinate = {
       url = "github:DeterminateSystems/determinate";
       inputs = {
+        determinate-nixd-aarch64-darwin.follows = "";
+        # These inputs are used by upstream development shells, CI and Hydra jobs.
+        nix.inputs = {
+          flake-parts.follows = "";
+          git-hooks-nix.follows = "";
+          nixpkgs-23-11.follows = "";
+          nixpkgs-regression.follows = "";
+        };
         nixpkgs.follows = "nixpkgs";
       };
     };
     tangled = {
-      url = "git+https://tangled.org/tangled.org/core?ref=refs/tags/v1.14.1-alpha";
+      url = "git+https://tangled.org/tangled.org/core";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        # Disable useless monorepo inputs
         flake-compat.follows = "";
-        actor-typeahead-src.follows = "";
         fenix.follows = "";
-        htmx-src.follows = "";
-        htmx-ws-src.follows = "";
         ibm-plex-mono-src.follows = "";
-        inter-fonts-src.follows = "";
-        lucide-src.follows = "";
-        mermaid-src.follows = "";
         gomod2nix.inputs.flake-utils.follows = "flake-utils";
       };
     };
@@ -299,7 +308,6 @@
       inputs = {
         flake-parts.follows = "flake-parts";
         nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
       };
     };
   };
