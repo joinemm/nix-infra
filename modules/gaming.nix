@@ -97,6 +97,7 @@ in
     game-wrapper
     amdvlk-run
     save-replay
+    pkgs.wlr-randr
   ];
 
   programs = {
