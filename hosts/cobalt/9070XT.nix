@@ -33,7 +33,29 @@
 
   services.lact = {
     enable = true;
-    # TODO: over/underclocking
-    # settings = {};
+    settings = {
+      version = 7;
+      daemon = {
+        log_level = "info";
+        admin_group = "wheel";
+        metrics.collector_address = "http://127.0.0.1:4318/v1/metrics";
+      };
+    };
   };
+
+  services.opentelemetry-collector = {
+    enable = true;
+    package = pkgs.opentelemetry-collector-contrib;
+    settings = {
+      receivers.otlp.protocols.http.endpoint = "127.0.0.1:4318";
+      exporters.prometheus.endpoint = "127.0.0.1:9464";
+      service.pipelines.metrics = {
+        receivers = [ "otlp" ];
+        exporters = [ "prometheus" ];
+      };
+    };
+  };
+
+  services.nginx.virtualHosts.ncro-metrics.locations."= /lact-metrics".proxyPass =
+    "http://127.0.0.1:9464/metrics";
 }

@@ -214,6 +214,11 @@
       };
     };
 
+    ncro = {
+      url = "github:manic-systems/ncro/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     niks3 = {
       url = "github:Mic92/niks3";
       inputs = {

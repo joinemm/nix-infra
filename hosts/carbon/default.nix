@@ -95,6 +95,20 @@
   services.fprintd.enable = true;
 
   services.niks3-auto-upload.enable = true;
+  services.tailscale.prometheusMetrics.enable = true;
+
+  services.prometheus.exporters.node = {
+    enable = true;
+    listenAddress = "127.0.0.1";
+  };
+
+  services.lanCache = {
+    enable = true;
+    metrics = {
+      enable = true;
+      allowedPeer = "nickel";
+    };
+  };
 
   systemd.services.syncthing-init.wantedBy = lib.mkForce [ "syncthing.service" ];
 

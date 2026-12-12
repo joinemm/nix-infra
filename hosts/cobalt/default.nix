@@ -74,6 +74,7 @@
   boot.initrd.systemd.tpm2.enable = false;
 
   boot.initrd.availableKernelModules = lib.mkForce [
+    "autofs4"
     "nvme"
     "xhci_hcd"
     "xhci_pci"
@@ -96,6 +97,20 @@
   };
 
   services.niks3-auto-upload.enable = true;
+  services.tailscale.prometheusMetrics.enable = true;
+
+  services.prometheus.exporters.node = {
+    enable = true;
+    listenAddress = "127.0.0.1";
+  };
+
+  services.lanCache = {
+    enable = true;
+    metrics = {
+      enable = true;
+      allowedPeer = "nickel";
+    };
+  };
 
   # extra home-manager configuration
   home-manager.users."${config.owner}" = {

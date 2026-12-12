@@ -500,6 +500,27 @@
         "type": "github"
       }
     },
+    "ncro": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796653967,
+        "narHash": "sha256-f+3L7kZaA75zZRtdYDAhc9wMw9WtY1qN1fB44JPpk0o=",
+        "owner": "manic-systems",
+        "repo": "ncro",
+        "rev": "e82b98d0523ba5938d4a57fed85beed6c242c538",
+        "type": "github"
+      },
+      "original": {
+        "owner": "manic-systems",
+        "ref": "main",
+        "repo": "ncro",
+        "type": "github"
+      }
+    },
     "niks3": {
       "inputs": {
         "nixpkgs": [
@@ -995,6 +1016,7 @@
         "hjem": "hjem",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
+        "ncro": "ncro",
         "niks3": "niks3",
         "niri": "niri",
         "nix-auth": "nix-auth",

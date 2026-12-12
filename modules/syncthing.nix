@@ -4,6 +4,12 @@
   ...
 }:
 {
+  services.nginx.virtualHosts.ncro-metrics.locations."= /syncthing-metrics" =
+    lib.mkIf (config.services.lanCache.metrics.enable or false)
+      {
+        proxyPass = "http://${config.services.syncthing.guiAddress}/metrics";
+      };
+
   services.syncthing = {
     enable = true;
 
@@ -20,6 +26,7 @@
       options.urAccepted = -1;
 
       gui.user = "admin";
+      gui.metricsWithoutAuth = lib.mkIf (config.services.lanCache.metrics.enable or false) true;
 
       devices = {
         "nickel" = {
