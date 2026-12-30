@@ -5,25 +5,22 @@
   programs.nixcord = {
     enable = true;
 
-    discord = {
-      phoenix = {
-        enable = true;
-        sunbird = {
-          enable = true;
-          config.plugins = {
-            call-timer.enable = true;
-            bigger-stream-preview.enable = true;
-            fakenitro.enable = true;
-            hide-composer-buttons.enable = true;
-            more-quick-reactions.enable = true;
-            native-titlebar.enable = true;
-            no-ads.enable = true;
-            new-guild-settings.enable = true;
-            no-telemetry.enable = true;
-            send-timestamps.enable = true;
-          };
-        };
-      };
+    discord.phoenix = {
+      enable = true;
+      clientMod = "sunbird";
+    };
+
+    config.plugins.sunbird = {
+      call-timer.enable = true;
+      bigger-stream-preview.enable = true;
+      fakenitro.enable = true;
+      hide-composer-buttons.enable = true;
+      more-quick-reactions.enable = true;
+      native-titlebar.enable = true;
+      no-ads.enable = true;
+      new-guild-settings.enable = true;
+      no-telemetry.enable = true;
+      send-timestamps.enable = true;
     };
 
     # vesktop = {
