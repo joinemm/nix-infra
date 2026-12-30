@@ -18,6 +18,12 @@
   # visit astro dev instance from another device such as phone
   networking.firewall.allowedTCPPorts = [ 4321 ];
 
+  # platformIO
+  services.udev.packages = with pkgs; [
+    platformio-core.udev
+    openocd
+  ];
+
   programs.nix-ld = {
     enable = true;
     libraries = with pkgs; [
