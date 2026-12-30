@@ -10,6 +10,7 @@
 
   programs.prismlauncher = {
     enable = true;
+    updater.onActivation = "never";
     config = {
       language = "en_US";
       theme = "dark";
