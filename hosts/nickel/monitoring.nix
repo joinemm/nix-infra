@@ -1,11 +1,19 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
+  self,
   ...
 }:
 let
   prometheusUid = "P1809F7CD0C75ACF3";
+  discordContactPoint = "Discord";
+  nebulaTargets = {
+    nickel = config.services.nebula.networks.milkyway.settings.stats.listen;
+    oxygen =
+      self.nixosConfigurations.oxygen.config.services.nebula.networks.milkyway.settings.stats.listen;
+  };
   syncthingDashboard = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/adinhodovic/syncthing-mixin/8f4e087a00c3214335719c65739100ccbdec48f2/dashboards_out/syncthing-overview.json";
     hash = "sha256-Z9kozsX5PDF5CyNFpyp0q/sRpzcdKXwsBlFd2GnJB0k=";
@@ -34,6 +42,14 @@ in
     restartUnits = [ "grafana.service" ];
   };
 
+  sops.secrets.discord_webhook_url = { };
+  sops.templates."grafana-discord.env" = {
+    content = "DISCORD_WEBHOOK_URL=${config.sops.placeholder.discord_webhook_url}";
+    restartUnits = [ "grafana.service" ];
+  };
+  systemd.services.grafana.serviceConfig.EnvironmentFile =
+    config.sops.templates."grafana-discord.env".path;
+
   services.prometheus = {
     enable = true;
     port = 9090;
@@ -42,6 +58,13 @@ in
     globalConfig.scrape_interval = "15s";
 
     scrapeConfigs = [
+      {
+        job_name = "nebula";
+        static_configs = lib.mapAttrsToList (host: target: {
+          targets = [ target ];
+          labels.instance = host;
+        }) nebulaTargets;
+      }
       {
         job_name = "node_exporter";
         static_configs = [
@@ -168,6 +191,82 @@ in
         uid = prometheusUid;
         type = "prometheus";
         url = "http://${config.services.prometheus.listenAddress}:${toString config.services.prometheus.port}";
+      }
+    ];
+
+    provision.alerting.contactPoints.settings.contactPoints = [
+      {
+        name = discordContactPoint;
+        receivers = [
+          {
+            uid = "nebula-discord";
+            type = "discord";
+            settings.url = "$DISCORD_WEBHOOK_URL";
+          }
+        ];
+      }
+    ];
+
+    provision.alerting.rules.settings.groups = [
+      {
+        name = "Nebula";
+        folder = "Alerts";
+        interval = "60s";
+        rules = lib.mapAttrsToList (host: _: {
+          uid = "nebula-cert-expiry-${host}";
+          title = "Nebula certificate expiry (${host})";
+          condition = "C";
+          for = "1m";
+          noDataState = "NoData";
+          execErrState = "Error";
+          notification_settings.receiver = discordContactPoint;
+          annotations.summary = "${host} Nebula certificate expires in {{ humanizeDuration $values.A.Value }}";
+          data = [
+            {
+              refId = "A";
+              datasourceUid = prometheusUid;
+              relativeTimeRange = {
+                from = 600;
+                to = 0;
+              };
+              model = {
+                refId = "A";
+                expr = ''nebula_certificate_ttl_seconds{job="nebula",instance="${host}"}'';
+                instant = true;
+                range = false;
+              };
+            }
+            {
+              refId = "C";
+              datasourceUid = "__expr__";
+              relativeTimeRange = {
+                from = 0;
+                to = 0;
+              };
+              model = {
+                refId = "C";
+                type = "threshold";
+                expression = "A";
+                datasource = {
+                  type = "__expr__";
+                  uid = "__expr__";
+                };
+                conditions = [
+                  {
+                    type = "query";
+                    evaluator = {
+                      type = "lt";
+                      params = [ 604800 ]; # 7 days
+                    };
+                    operator.type = "and";
+                    query.params = [ "C" ];
+                    reducer.type = "last";
+                  }
+                ];
+              };
+            }
+          ];
+        }) nebulaTargets;
       }
     ];
 

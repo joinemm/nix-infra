@@ -53,6 +53,14 @@ in
           respond = true;
         };
 
+        settings.stats = {
+          type = "prometheus";
+          interval = "60s";
+          listen = "${if cfg.isLighthouse then lighthouseAddress else "127.0.0.1"}:9101";
+          path = "/metrics";
+          namespace = "nebula";
+        };
+
         firewall = {
           outbound = [
             {

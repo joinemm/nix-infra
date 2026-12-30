@@ -60,6 +60,14 @@
     key = config.sops.secrets.nebula_key.path;
   };
 
+  services.nebula.networks.milkyway.firewall.inbound = [
+    {
+      port = "9101";
+      proto = "tcp";
+      host = "nickel";
+    }
+  ];
+
   services.radicale = {
     enable = true;
     settings = {
