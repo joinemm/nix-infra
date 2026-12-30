@@ -27,7 +27,14 @@ in
       "*" = {
         ForwardAgent = false;
         IdentitiesOnly = true;
+        PubkeyAcceptedAlgorithms = [ "ssh-mldsa44-ed25519" ];
       };
+
+      # no ML-DSA support
+      "github.com".PubkeyAcceptedAlgorithms = [
+        "ssh-mldsa44-ed25519"
+        "ssh-ed25519"
+      ];
 
       misobot.HostName = "5.161.235.21";
       nickel.HostName = "192.168.1.20";
