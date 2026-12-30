@@ -46,7 +46,7 @@ in
     enable = true;
 
     # https://github.com/drduh/config/blob/master/gpg-agent.conf
-    enableSshSupport = true;
+    enableSshSupport = false;
     defaultCacheTtl = 60;
     maxCacheTtl = 120;
     pinentry.package = pkgs.pinentry-egui;

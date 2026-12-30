@@ -11,23 +11,18 @@
     inputs.nvf.homeModules.default
   ];
 
-  sops.secrets.wakatime-api-key = { };
-  sops.templates."wakatime.cfg" = {
-    content = # toml
-      ''
-        [settings]
-        debug = false
-        hidefilenames = false
-        ignore =
-            COMMIT_EDITMSG$
-            PULLREQ_EDITMSG$
-            MERGE_MSG$
-            TAG_EDITMSG$
-        api_url = https://wakapi.dev/api
-        api_key=${config.sops.placeholder.wakatime-api-key}
-      '';
-    path = "${config.home.homeDirectory}/.wakatime.cfg";
-  };
+  xdg.configFile."wakatime/wakatime.cfg".text = ''
+    [settings]
+    debug = false
+    hide_file_names = false
+    exclude =
+        COMMIT_EDITMSG$
+        PULLREQ_EDITMSG$
+        MERGE_MSG$
+        TAG_EDITMSG$
+    api_url = https://wakapi.dev/api
+    api_key_vault_cmd = ${pkgs.coreutils}/bin/cat ${osConfig.sops.secrets.wakatime_api_key.path}
+  '';
 
   xdg.desktopEntries."nvim" = {
     name = "nvim";
@@ -122,7 +117,6 @@
 
     extraPackages = with pkgs; [
       vscode-json-languageserver
-      fixjson
     ];
 
     startPlugins = with pkgs.vimPlugins; [ cmp-async-path ];
@@ -273,10 +267,18 @@
             end
           end
         '';
+        formatters.jsonfmt = {
+          command = lib.getExe pkgs.jsonfmt;
+          args = [
+            "--write"
+            "$FILENAME"
+          ];
+          stdin = false;
+        };
         formatters_by_ft = {
           nix = [ "nixfmt" ];
           glsl = [ "clang-format" ];
-          json = [ "fixjson" ];
+          json = [ "jsonfmt" ];
         };
       };
     };

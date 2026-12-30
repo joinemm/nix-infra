@@ -67,11 +67,15 @@ in
   disko.devices.disk.sda.device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_56638307";
 
   nixpkgs.hostPlatform = "x86_64-linux";
-  networking.hostName = "misobot-prod";
+  networking.hostName = "misobot";
   system.stateVersion = "24.11";
 
   sops = {
     defaultSopsFile = ./secrets.yaml;
+    age = {
+      keyFile = "/var/lib/sops-nix/key.txt";
+      sshKeyPaths = lib.mkForce [ ];
+    };
     secrets = {
       # github oauth app credentials
       github_client_id.owner = "grafana";

@@ -30,7 +30,15 @@
 
   sops = {
     defaultSopsFile = ./secrets.yaml;
-    age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+    age.keyFile = "/var/lib/sops-nix/key.txt";
+
+    secrets = {
+      jira_access_token.owner = config.owner;
+      grafana_home_token.owner = config.owner;
+      grafana_miso_token.owner = config.owner;
+      grafana_vedenemo_token.owner = config.owner;
+      wakatime_api_key.owner = config.owner;
+    };
   };
 
   networking.hostName = "carbon";
@@ -155,8 +163,6 @@
     };
 
     programs.foot.fontSize = 12;
-
-    sops.defaultSopsFile = ./secrets.yaml;
 
     # home.file =
     #   let

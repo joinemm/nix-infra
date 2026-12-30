@@ -35,7 +35,6 @@ let
         ./zen.nix
         ./zellij.nix
         ./zsh.nix
-        ./sops.nix
         ./niri.nix
         ./dsearch.nix
         ./tofi.nix
@@ -69,7 +68,6 @@ let
       starship
       sunsetr
       swaylock
-      sops
       zen
       zellij
       wayland

@@ -57,6 +57,10 @@
 
   sops = {
     defaultSopsFile = ./secrets.yaml;
+    age = {
+      keyFile = "/var/lib/sops-nix/key.txt";
+      sshKeyPaths = lib.mkForce [ ];
+    };
     secrets = {
       cloudflare_env.owner = "root";
       nebula_key.owner = config.nebula.user;

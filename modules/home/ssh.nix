@@ -29,9 +29,21 @@ in
         IdentitiesOnly = true;
       };
 
-      miso.HostName = "5.161.235.21";
-      oxygen.HostName = "65.21.249.145";
+      misobot.HostName = "5.161.235.21";
       nickel.HostName = "192.168.1.20";
+      carbon.HostName = "100.94.138.87";
+      cobalt.HostName = "100.71.79.103";
+
+      oxygen = {
+        HostName = "65.21.249.145";
+        # IdentityFile = "~/.ssh/p384.pub";
+        # CertificateFile = "~/.ssh/p384-cert.pub";
+      };
+
+      kodi = {
+        HostName = "192.168.1.220";
+        User = "root";
+      };
 
       oracle = {
         HostName = "129.151.193.22";

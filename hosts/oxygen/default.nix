@@ -36,6 +36,10 @@
 
   sops = {
     defaultSopsFile = ./secrets.yaml;
+    age = {
+      keyFile = "/var/lib/sops-nix/key.txt";
+      sshKeyPaths = lib.mkForce [ ];
+    };
     secrets = {
       radicale_auth.owner = "radicale";
       weddingshare_env.owner = "root";
