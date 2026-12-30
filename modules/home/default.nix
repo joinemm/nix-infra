@@ -41,6 +41,7 @@ let
         ./swayimg.nix
         ./noctalia.nix
         ./home-manager.nix
+        ./blender.nix
       ]
   );
 
@@ -78,6 +79,7 @@ let
       swayimg
       noctalia
       home-manager
+      blender
       ;
   };
 in
