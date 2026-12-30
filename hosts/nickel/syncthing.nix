@@ -28,6 +28,7 @@
 
     settings.folders = {
       "code".enable = true;
+      "codex-sessions".enable = true;
       "documents".enable = true;
       "notes".enable = true;
       "pictures".enable = true;
@@ -41,7 +42,10 @@
     paths = lib.mapAttrsToList (_: folder: folder.path) config.services.syncthing.settings.folders;
   };
 
-  systemd.tmpfiles.rules = [ "d /var/lib/syncthing 0755 ${config.owner} users" ];
+  systemd.tmpfiles.rules = [
+    "d /var/lib/syncthing 0755 ${config.owner} users"
+    "d ${config.services.syncthing.dataDir}/.codex 0700 ${config.services.syncthing.user} users"
+  ];
 
   services.nginx.virtualHosts."sync.lab.joinemm.dev" = {
     serverAliases = [ "syncthing.lab.joinemm.dev" ];

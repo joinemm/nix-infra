@@ -1,4 +1,5 @@
 {
+  osConfig,
   config,
   inputs,
   lib,
@@ -122,13 +123,6 @@ let
   };
 in
 {
-  sops.secrets = {
-    jira_access_token = { };
-    grafana_home_token = { };
-    grafana_miso_token = { };
-    grafana_vedenemo_token = { };
-  };
-
   programs.mcp = {
     enable = true;
     servers = {
@@ -146,7 +140,7 @@ in
         ];
         env = {
           JIRA_URL = "https://jira.tii.ae";
-          JIRA_PERSONAL_TOKEN.file = config.sops.secrets.jira_access_token.path;
+          JIRA_PERSONAL_TOKEN.file = osConfig.sops.secrets.jira_access_token.path;
           JIRA_PROJECTS_FILTER = "SSRCSP";
           READ_ONLY_MODE = "false";
           REQUESTS_CA_BUNDLE = "${jiraCaBundle}";
@@ -182,7 +176,7 @@ in
             ];
             env = {
               GRAFANA_URL = url;
-              GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE = config.sops.secrets."grafana_${name}_token".path;
+              GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE = osConfig.sops.secrets."grafana_${name}_token".path;
             };
           }
         )
@@ -225,6 +219,54 @@ in
   };
 
   home.packages = [
+    (pkgs.writers.writePython3Bin "codex-resume-shared" { } ''
+      import json
+      import os
+      import subprocess
+      import sys
+
+      codex = "${lib.getExe config.programs.codex.package}"
+      with subprocess.Popen(
+          [codex, "app-server"],
+          stdin=subprocess.PIPE,
+          stdout=subprocess.PIPE,
+          text=True,
+      ) as server:
+          def send(message):
+              server.stdin.write(json.dumps(message) + "\n")
+              server.stdin.flush()
+
+          def request(request_id, method, params):
+              send({"id": request_id, "method": method, "params": params})
+              for line in server.stdout:
+                  reply = json.loads(line)
+                  if reply.get("id") == request_id:
+                      if "error" in reply:
+                          raise SystemExit(reply["error"]["message"])
+                      return reply["result"]
+              raise SystemExit("Codex app server exited before replying.")
+
+          request(0, "initialize", {
+              "clientInfo": {"name": "codex-resume-shared", "version": "1"},
+          })
+          send({"method": "initialized"})
+
+          # Scan the session files and repair each page of the local index.
+          cursor = None
+          request_id = 1
+          while True:
+              page = request(request_id, "thread/list", {
+                  "cursor": cursor,
+                  "modelProviders": [],
+                  "useStateDbOnly": False,
+              })
+              cursor = page["nextCursor"]
+              if cursor is None:
+                  break
+              request_id += 1
+
+      os.execv(codex, [codex, "resume", "--all", *sys.argv[1:]])
+    '')
     (pkgs.writeShellScriptBin "playwright-cli" ''
       export PLAYWRIGHT_MCP_EXECUTABLE_PATH="${lib.getExe pkgs.chromium}"
       exec ${lib.getExe pkgs.nodejs} \

@@ -92,6 +92,7 @@
 
   services.syncthing.settings.folders = {
     "code".enable = true;
+    "codex-sessions".enable = true;
     "notes".enable = true;
     "pictures".enable = true;
     "videos".enable = true;

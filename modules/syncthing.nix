@@ -68,6 +68,17 @@
             ];
             ignorePerms = false;
           };
+          "codex-sessions" = {
+            enable = lib.mkDefault false;
+            id = "codex-sessions";
+            path = "${dir}/.codex/sessions";
+            devices = [
+              "nickel"
+              "cobalt"
+              "carbon"
+            ];
+            ignorePerms = false;
+          };
           "projects" = {
             enable = lib.mkDefault false;
             id = "z6hjs-fj7jy";
