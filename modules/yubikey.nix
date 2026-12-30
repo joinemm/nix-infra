@@ -36,8 +36,24 @@
     };
   };
 
+  services.yubikey-agent = {
+    enable = true;
+    # remove after https://github.com/NixOS/nixpkgs/pull/605248 is in unstable
+    package = pkgs.yubikey-agent.overrideAttrs (finalAttrs: {
+      version = "0.2.0";
+      src = pkgs.fetchFromGitHub {
+        owner = "FiloSottile";
+        repo = "yubikey-agent";
+        tag = "v${finalAttrs.version}";
+        hash = "sha256-YIIw2pqEoG1jZs9uQfhaXM5Tfj6aXTIrpQ4UrAbY/nY=";
+      };
+      vendorHash = "sha256-yPzy0r5ogxSE6A433OalqcGVuEvtLm+Vn2fRSXfWdk4=";
+    });
+  };
+
   environment.systemPackages = with pkgs; [
     yubikey-manager # provides ykman
     cryptsetup
+    age-plugin-yubikey
   ];
 }

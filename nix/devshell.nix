@@ -9,6 +9,7 @@
           (with pkgs; [
             sops
             ssh-to-age
+            age
             gnupg
             sbctl
             e2fsprogs
@@ -24,6 +25,8 @@
           ]
           ++ [
             self.packages.${system}.show-hosts
+            self.packages.${system}.for-all-secrets
+            self.packages.${system}.provision-identity
           ];
       };
     };
